@@ -133,7 +133,11 @@ describe('useFieldArray', () => {
         result.current.move(0, 2);
       });
 
-      expect(result.current.fields.map((f) => f.value)).toEqual(['b', 'c', 'a']);
+      expect(result.current.fields.map((f) => f.value)).toEqual([
+        'b',
+        'c',
+        'a',
+      ]);
     });
 
     it('preserves keys when moving', () => {

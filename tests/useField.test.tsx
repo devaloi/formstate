@@ -220,7 +220,9 @@ describe('useField', () => {
       render(<TestForm />);
       fireEvent.submit(screen.getByRole('button'));
 
-      expect(await screen.findByTestId('error')).toHaveTextContent('Name is required');
+      expect(await screen.findByTestId('error')).toHaveTextContent(
+        'Name is required',
+      );
     });
   });
 });

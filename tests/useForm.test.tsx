@@ -22,10 +22,17 @@ describe('useForm', () => {
   describe('initial state', () => {
     it('returns initial values', () => {
       const { result } = renderHook(() =>
-        useForm(createConfig({ initialValues: { email: 'a@b.com', password: 'secret' } })),
+        useForm(
+          createConfig({
+            initialValues: { email: 'a@b.com', password: 'secret' },
+          }),
+        ),
       );
 
-      expect(result.current.values).toEqual({ email: 'a@b.com', password: 'secret' });
+      expect(result.current.values).toEqual({
+        email: 'a@b.com',
+        password: 'secret',
+      });
     });
 
     it('starts with empty errors', () => {
@@ -150,9 +157,7 @@ describe('useForm', () => {
   describe('handleSubmit', () => {
     it('calls onSubmit when validation passes', async () => {
       const onSubmit = vi.fn();
-      const { result } = renderHook(() =>
-        useForm(createConfig({ onSubmit })),
-      );
+      const { result } = renderHook(() => useForm(createConfig({ onSubmit })));
 
       await act(async () => {
         await result.current.handleSubmit();

@@ -164,26 +164,17 @@ describe('validators', () => {
 
   describe('compose', () => {
     it('returns first error from multiple validators', () => {
-      const validate = compose(
-        required('Required'),
-        minLength(3, 'Too short'),
-      );
+      const validate = compose(required('Required'), minLength(3, 'Too short'));
       expect(validate('')).toBe('Required');
     });
 
     it('returns second validator error if first passes', () => {
-      const validate = compose(
-        required('Required'),
-        minLength(3, 'Too short'),
-      );
+      const validate = compose(required('Required'), minLength(3, 'Too short'));
       expect(validate('ab')).toBe('Too short');
     });
 
     it('returns undefined when all validators pass', () => {
-      const validate = compose(
-        required('Required'),
-        minLength(3, 'Too short'),
-      );
+      const validate = compose(required('Required'), minLength(3, 'Too short'));
       expect(validate('abc')).toBeUndefined();
     });
 
@@ -199,10 +190,7 @@ describe('validators', () => {
     });
 
     it('composes email and required', () => {
-      const validate = compose(
-        required('Email required'),
-        email('Bad email'),
-      );
+      const validate = compose(required('Email required'), email('Bad email'));
       expect(validate('')).toBe('Email required');
       expect(validate('not-an-email')).toBe('Bad email');
       expect(validate('user@example.com')).toBeUndefined();

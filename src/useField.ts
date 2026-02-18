@@ -30,7 +30,9 @@ export function useField<
         target.type === 'checkbox' ? target.checked : target.value;
 
       if (formRef.current.validateOn === 'change') {
-        formRef.current.setFieldValue(name, newValue as T[K], { validate: true });
+        formRef.current.setFieldValue(name, newValue as T[K], {
+          validate: true,
+        });
       } else {
         formRef.current.setFieldValue(name, newValue as T[K]);
       }
@@ -41,7 +43,10 @@ export function useField<
   const onBlur = useCallback(() => {
     formRef.current.setFieldTouched(name, true);
 
-    if (formRef.current.validateOn === 'blur' || formRef.current.validateOn === 'change') {
+    if (
+      formRef.current.validateOn === 'blur' ||
+      formRef.current.validateOn === 'change'
+    ) {
       const fieldError = formRef.current.validateField(name);
       formRef.current.setFieldError(name, fieldError);
     }
@@ -51,8 +56,12 @@ export function useField<
     const isBoolean = typeof value === 'boolean';
     return {
       name,
-      value: (isBoolean ? undefined : String(value ?? '')) as FieldState<T[K]>['inputProps']['value'],
-      checked: (isBoolean ? (value as boolean) : undefined) as FieldState<T[K]>['inputProps']['checked'],
+      value: (isBoolean ? undefined : String(value ?? '')) as FieldState<
+        T[K]
+      >['inputProps']['value'],
+      checked: (isBoolean ? (value as boolean) : undefined) as FieldState<
+        T[K]
+      >['inputProps']['checked'],
       onChange,
       onBlur,
     };

@@ -111,7 +111,11 @@ export function useForm<T extends Record<string, unknown>>(
   );
 
   const setFieldValue = useCallback(
-    <K extends keyof T>(name: K, value: T[K], options?: { validate?: boolean }): void => {
+    <K extends keyof T>(
+      name: K,
+      value: T[K],
+      options?: { validate?: boolean },
+    ): void => {
       dispatch({
         type: 'SET_FIELD_VALUE',
         name,

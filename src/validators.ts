@@ -23,10 +23,7 @@ export function required(
 /**
  * Validates that a string has at least `n` characters.
  */
-export function minLength(
-  n: number,
-  message?: string,
-): ValidatorFn<unknown> {
+export function minLength(n: number, message?: string): ValidatorFn<unknown> {
   return (value: unknown) => {
     if (typeof value !== 'string') return undefined;
     if (value.length < n) {
@@ -39,10 +36,7 @@ export function minLength(
 /**
  * Validates that a string has at most `n` characters.
  */
-export function maxLength(
-  n: number,
-  message?: string,
-): ValidatorFn<unknown> {
+export function maxLength(n: number, message?: string): ValidatorFn<unknown> {
   return (value: unknown) => {
     if (typeof value !== 'string') return undefined;
     if (value.length > n) {
@@ -55,9 +49,7 @@ export function maxLength(
 /**
  * Validates that a string is a valid email address.
  */
-export function email(
-  message = 'Invalid email address',
-): ValidatorFn<unknown> {
+export function email(message = 'Invalid email address'): ValidatorFn<unknown> {
   return (value: unknown) => {
     if (typeof value !== 'string' || value === '') return undefined;
     if (!EMAIL_REGEX.test(value)) {
@@ -87,9 +79,7 @@ export function pattern(
  * Composes multiple validators into one. Runs them in order and returns
  * the first error encountered, or undefined if all pass.
  */
-export function compose<T = unknown>(
-  ...fns: ValidatorFn<T>[]
-): ValidatorFn<T> {
+export function compose<T = unknown>(...fns: ValidatorFn<T>[]): ValidatorFn<T> {
   return (value: T) => {
     for (const fn of fns) {
       const error = fn(value);

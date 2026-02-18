@@ -13,7 +13,10 @@ import type { FormState, FieldArrayState, FieldArrayEntry } from './types';
 export function useFieldArray<
   T extends Record<string, unknown>,
   K extends keyof T & string,
->(form: FormState<T>, name: K): FieldArrayState<T[K] extends (infer U)[] ? U : never> {
+>(
+  form: FormState<T>,
+  name: K,
+): FieldArrayState<T[K] extends (infer U)[] ? U : never> {
   type ItemType = T[K] extends (infer U)[] ? U : never;
 
   const formRef = useRef(form);
@@ -63,7 +66,10 @@ export function useFieldArray<
       const newValues = [...currentValues];
       const newKeys = [...keysRef.current];
 
-      [newValues[indexA], newValues[indexB]] = [newValues[indexB], newValues[indexA]];
+      [newValues[indexA], newValues[indexB]] = [
+        newValues[indexB],
+        newValues[indexA],
+      ];
       [newKeys[indexA], newKeys[indexB]] = [newKeys[indexB], newKeys[indexA]];
 
       keysRef.current = newKeys;
