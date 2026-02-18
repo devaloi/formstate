@@ -1,27 +1,39 @@
 # formstate
 
-A tiny, type-safe React form library built on custom hooks — no dependencies, full TypeScript generics, with validation and field-level error tracking.
+> A tiny, type-safe React form library built on custom hooks — zero dependencies, full TypeScript generics, composable validation, and field-level error tracking.
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-![TypeScript](https://img.shields.io/badge/TypeScript-strict-blue)
-![Bundle Size](https://img.shields.io/badge/gzip-~2.3KB-green)
+[![CI](https://github.com/devaloi/formstate/actions/workflows/ci.yml/badge.svg)](https://github.com/devaloi/formstate/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE) ![TypeScript](https://img.shields.io/badge/TypeScript-strict-blue) ![Bundle Size](https://img.shields.io/badge/gzip-~2.3KB-green)
+
+## Why formstate?
+
+Most React form libraries are either too heavy or too magical. formstate is different:
+
+- **Zero dependencies** — just React. No runtime bloat, no transitive supply-chain risk.
+- **~2.3 KB gzipped** — smaller than a single SVG icon in most apps.
+- **Full TypeScript generics** — form values, validators, and field bindings are all inferred from a single `initialValues` object. No `any`, no manual type annotations, no `as` casts.
+- **Custom hooks from scratch** — demonstrates `useReducer`-based state machines, ref-stable callbacks, memoized selectors, and functional composition — the patterns that matter in production React.
+
+If you want a form library that's small enough to read end-to-end and typed well enough to catch real bugs, formstate is it.
 
 ## Features
 
 - **Custom hooks from scratch** — not a wrapper around another library
 - **TypeScript generics** — form types inferred from config, zero `any`
 - **Zero dependencies** — just React as a peer dependency
-- **Tiny bundle** — under 3KB gzipped
+- **Tiny bundle** — under 3 KB gzipped
 - **Validation built in** — composable validators with field-level error tracking
 - **Dynamic arrays** — `useFieldArray` for repeatable field groups
+
+## Prerequisites
+
+- **Node.js** 20+
+- **React** 18+
 
 ## Install
 
 ```bash
 npm install formstate
 ```
-
-> **Peer dependency:** React 18+
 
 ## Quick Start
 
@@ -96,11 +108,12 @@ Core form hook. Manages values, validation, errors, touched state, and submissio
 | `submitCount` | `number` | Number of submission attempts |
 | `handleSubmit` | `(e?: FormEvent) => Promise<void>` | Submit handler (pass to `<form onSubmit>`) |
 | `reset` | `() => void` | Reset to `initialValues` |
-| `setFieldValue` | `(name, value) => void` | Update a single field |
+| `setFieldValue` | `(name, value, options?) => void` | Update a single field (pass `{ validate: true }` to validate immediately) |
 | `setFieldError` | `(name, error) => void` | Manually set a field error |
 | `setFieldTouched` | `(name, touched?) => void` | Mark a field as touched |
-| `validateForm` | `() => Record<keyof T, string>` | Run all validators |
+| `validateForm` | `() => Partial<Record<keyof T, string>>` | Run all validators, return errors |
 | `validateField` | `(name) => string \| undefined` | Run one field's validator |
+| `validateOn` | `'submit' \| 'blur' \| 'change'` | The active validation mode |
 
 ### `useField(form, name)`
 
@@ -206,22 +219,40 @@ src/
 
 Key design decisions:
 
-- **`useReducer` over `useState`** — predictable complex state transitions for values, errors, touched, and submission state
-- **Ref-based callbacks** — `onSubmit` and `validate` stored in refs to avoid stale closures without requiring them as dependencies
-- **Memoized field state** — `useField` memoizes `inputProps` and return value to prevent unnecessary re-renders
-- **Stable array keys** — `useFieldArray` generates unique keys on mount and preserves them across array mutations
+- **`useReducer` over `useState`** — Form state involves coordinated updates across values, errors, touched, and submission status. A reducer provides predictable transitions through explicit action types, making state changes traceable and testable — the same pattern React itself recommends for complex state.
+- **Ref-based callbacks** — `onSubmit` and `validate` are stored in refs (`useRef`) so the latest function is always called without adding them to dependency arrays. This eliminates stale closure bugs and avoids unnecessary re-renders from changing callback references.
+- **Composable validators** — Validators are pure functions `(value) => string | undefined` composed with `compose()`. This functional approach means validators are independently testable, reusable across forms, and trivially extensible — no class hierarchies or schema DSLs required.
+- **Memoized field state** — `useField` memoizes `inputProps` and its return value to prevent child re-renders when unrelated fields change.
+- **Stable array keys** — `useFieldArray` generates unique keys on mount and preserves them across array mutations for correct React reconciliation.
+
+## Testing
+
+```bash
+# Run the full test suite
+npm test
+
+# Run tests in watch mode during development
+npm run test:watch
+
+# Run tests with coverage report
+npm run test:coverage
+```
+
+Tests use **Vitest** and **React Testing Library**. The suite covers:
+
+- Form initialization and reset
+- Per-field and full-form validation
+- Async submission lifecycle (`isSubmitting`, error handling)
+- `useField` binding and `inputProps` behavior
+- `useFieldArray` mutations (append, remove, swap, move)
+- All built-in validators including `compose`
+- Edge cases: empty forms, rapid submissions, validation timing modes
 
 ## Development
 
 ```bash
 # Install dependencies
 npm install
-
-# Run tests
-npm test
-
-# Run tests in watch mode
-npm run test:watch
 
 # Type check
 npm run typecheck
@@ -232,7 +263,7 @@ npm run lint
 # Build (ESM + CJS)
 npm run build
 
-# Run example
+# Run example app
 cd examples/basic-form && npm install && npx vite
 ```
 
@@ -245,6 +276,14 @@ cd examples/basic-form && npm install && npx vite
 | Testing | Vitest + React Testing Library |
 | Bundling | tsup (ESM + CJS) |
 | Linting | ESLint + Prettier |
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for development setup, code style, and PR guidelines.
+
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md) for release history.
 
 ## License
 
