@@ -22,13 +22,11 @@ export function useField<
       const target = e.target;
       const newValue =
         target.type === 'checkbox' ? target.checked : target.value;
-      form.setFieldValue(name, newValue as T[K]);
 
       if (form.validateOn === 'change') {
-        const fieldError = form.validateField(name);
-        if (fieldError) {
-          form.setFieldError(name, fieldError);
-        }
+        form.setFieldValueAndValidate(name, newValue as T[K]);
+      } else {
+        form.setFieldValue(name, newValue as T[K]);
       }
     },
     [form, name],
@@ -39,9 +37,7 @@ export function useField<
 
     if (form.validateOn === 'blur' || form.validateOn === 'change') {
       const fieldError = form.validateField(name);
-      if (fieldError) {
-        form.setFieldError(name, fieldError);
-      }
+      form.setFieldError(name, fieldError);
     }
   }, [form, name]);
 

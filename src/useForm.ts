@@ -121,6 +121,25 @@ export function useForm<T extends Record<string, unknown>>(
     [],
   );
 
+  const setFieldValueAndValidate = useCallback(
+    <K extends keyof T>(name: K, value: T[K]): void => {
+      dispatch({
+        type: 'SET_FIELD_VALUE',
+        name,
+        value: value as T[keyof T],
+      });
+      const validators = validateRef.current;
+      if (validators) {
+        const validator = validators[name];
+        if (validator) {
+          const error = validator(value);
+          dispatch({ type: 'SET_FIELD_ERROR', name, error });
+        }
+      }
+    },
+    [],
+  );
+
   const setFieldError = useCallback(
     <K extends keyof T>(name: K, error: string | undefined): void => {
       dispatch({ type: 'SET_FIELD_ERROR', name, error });
@@ -190,6 +209,7 @@ export function useForm<T extends Record<string, unknown>>(
     handleSubmit,
     reset,
     setFieldValue,
+    setFieldValueAndValidate,
     setFieldError,
     setFieldTouched,
     validateForm,
