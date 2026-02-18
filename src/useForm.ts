@@ -6,6 +6,11 @@ import type {
   FormInternalState,
 } from './types';
 
+/**
+ * Pure reducer for form state transitions. Handles field value/error/touched
+ * updates, submission state, and full reset — providing predictable,
+ * traceable state changes via explicit action types.
+ */
 function formReducer<T extends Record<string, unknown>>(
   state: FormInternalState<T>,
   action: FormAction<T>,

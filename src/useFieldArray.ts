@@ -1,6 +1,8 @@
 import { useMemo, useCallback, useRef } from 'react';
 import type { FormState, FieldArrayState, FieldArrayEntry } from './types';
 
+const FIELD_KEY_PREFIX = 'field_';
+
 /**
  * Manages a dynamic array of fields within a form. Provides operations
  * to append, remove, swap, and move entries, each with a stable key
@@ -25,7 +27,17 @@ export function useFieldArray<
   const counterRef = useRef(0);
   function generateKey(): string {
     counterRef.current += 1;
-    return `field_${counterRef.current}`;
+    return `${FIELD_KEY_PREFIX}${counterRef.current}`;
+  }
+
+  /** Returns a shallow copy of the current array values from form state. */
+  function getCurrentValues(): ItemType[] {
+    return formRef.current.values[name] as ItemType[];
+  }
+
+  /** Writes a new array back into the form's field. */
+  function setArrayValue(newValues: ItemType[]): void {
+    formRef.current.setFieldValue(name, newValues as T[K]);
   }
 
   const values = form.values[name] as ItemType[];
@@ -42,28 +54,25 @@ export function useFieldArray<
 
   const append = useCallback(
     (value: ItemType): void => {
-      const currentValues = formRef.current.values[name] as ItemType[];
-      const newValues = [...currentValues, value];
+      const newValues = [...getCurrentValues(), value];
       keysRef.current = [...keysRef.current, generateKey()];
-      formRef.current.setFieldValue(name, newValues as T[K]);
+      setArrayValue(newValues);
     },
     [name],
   );
 
   const remove = useCallback(
     (index: number): void => {
-      const currentValues = formRef.current.values[name] as ItemType[];
-      const newValues = currentValues.filter((_, i) => i !== index);
+      const newValues = getCurrentValues().filter((_, i) => i !== index);
       keysRef.current = keysRef.current.filter((_, i) => i !== index);
-      formRef.current.setFieldValue(name, newValues as T[K]);
+      setArrayValue(newValues);
     },
     [name],
   );
 
   const swap = useCallback(
     (indexA: number, indexB: number): void => {
-      const currentValues = formRef.current.values[name] as ItemType[];
-      const newValues = [...currentValues];
+      const newValues = [...getCurrentValues()];
       const newKeys = [...keysRef.current];
 
       [newValues[indexA], newValues[indexB]] = [
@@ -73,15 +82,14 @@ export function useFieldArray<
       [newKeys[indexA], newKeys[indexB]] = [newKeys[indexB], newKeys[indexA]];
 
       keysRef.current = newKeys;
-      formRef.current.setFieldValue(name, newValues as T[K]);
+      setArrayValue(newValues);
     },
     [name],
   );
 
   const move = useCallback(
     (from: number, to: number): void => {
-      const currentValues = formRef.current.values[name] as ItemType[];
-      const newValues = [...currentValues];
+      const newValues = [...getCurrentValues()];
       const newKeys = [...keysRef.current];
 
       const [movedValue] = newValues.splice(from, 1);
@@ -91,7 +99,7 @@ export function useFieldArray<
       newKeys.splice(to, 0, movedKey);
 
       keysRef.current = newKeys;
-      formRef.current.setFieldValue(name, newValues as T[K]);
+      setArrayValue(newValues);
     },
     [name],
   );
@@ -105,10 +113,9 @@ export function useFieldArray<
           name: `${name}[${index}]`,
           value: String(value ?? ''),
           onChange: (e: React.ChangeEvent<HTMLInputElement>) => {
-            const currentValues = formRef.current.values[name] as ItemType[];
-            const newValues = [...currentValues];
+            const newValues = [...getCurrentValues()];
             newValues[index] = e.target.value as ItemType;
-            formRef.current.setFieldValue(name, newValues as T[K]);
+            setArrayValue(newValues);
           },
           onBlur: () => {
             formRef.current.setFieldTouched(name, true);

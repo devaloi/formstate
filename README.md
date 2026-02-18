@@ -2,7 +2,7 @@
 
 > A tiny, type-safe React form library built on custom hooks — zero dependencies, full TypeScript generics, composable validation, and field-level error tracking.
 
-[![CI](https://github.com/devaloi/formstate/actions/workflows/ci.yml/badge.svg)](https://github.com/devaloi/formstate/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE) ![TypeScript](https://img.shields.io/badge/TypeScript-strict-blue) ![Bundle Size](https://img.shields.io/badge/gzip-~2.3KB-green)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE) ![TypeScript](https://img.shields.io/badge/TypeScript-strict-blue) ![Bundle Size](https://img.shields.io/badge/gzip-~2.3KB-green)
 
 ## Why formstate?
 
