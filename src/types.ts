@@ -57,14 +57,8 @@ export interface FormState<T extends Record<string, unknown>> {
   /** Reset form to initialValues, clearing errors and touched state. */
   reset: () => void;
 
-  /** Update a single field's value. Clears that field's error. */
-  setFieldValue: <K extends keyof T>(name: K, value: T[K]) => void;
-
-  /**
-   * Update a single field's value and immediately validate it with the new value.
-   * Used internally by useField when validateOn is 'change'.
-   */
-  setFieldValueAndValidate: <K extends keyof T>(name: K, value: T[K]) => void;
+  /** Update a single field's value. Clears that field's error unless validate is true. */
+  setFieldValue: <K extends keyof T>(name: K, value: T[K], options?: { validate?: boolean }) => void;
 
   /** Manually set an error on a field. */
   setFieldError: <K extends keyof T>(name: K, error: string | undefined) => void;

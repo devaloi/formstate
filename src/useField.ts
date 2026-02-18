@@ -1,9 +1,12 @@
-import { useMemo, useCallback } from 'react';
+import { useMemo, useCallback, useRef } from 'react';
 import type { FormState, FieldState } from './types';
 
 /**
  * Binds to a single field on the form by name. Returns the field's value,
  * error, touched state, and an inputProps object to spread onto an <input>.
+ *
+ * Uses a ref to hold the latest form reference so that callbacks remain
+ * stable across renders (only `name` is a dependency).
  *
  * @param form - The form state returned by useForm.
  * @param name - The field name (must be a key of the form's values type).
@@ -13,6 +16,9 @@ export function useField<
   T extends Record<string, unknown>,
   K extends keyof T & string,
 >(form: FormState<T>, name: K): FieldState<T[K]> {
+  const formRef = useRef(form);
+  formRef.current = form;
+
   const value = form.values[name];
   const error = form.errors[name];
   const touched = form.touched[name] ?? false;
@@ -23,23 +29,23 @@ export function useField<
       const newValue =
         target.type === 'checkbox' ? target.checked : target.value;
 
-      if (form.validateOn === 'change') {
-        form.setFieldValueAndValidate(name, newValue as T[K]);
+      if (formRef.current.validateOn === 'change') {
+        formRef.current.setFieldValue(name, newValue as T[K], { validate: true });
       } else {
-        form.setFieldValue(name, newValue as T[K]);
+        formRef.current.setFieldValue(name, newValue as T[K]);
       }
     },
-    [form, name],
+    [name],
   );
 
   const onBlur = useCallback(() => {
-    form.setFieldTouched(name, true);
+    formRef.current.setFieldTouched(name, true);
 
-    if (form.validateOn === 'blur' || form.validateOn === 'change') {
-      const fieldError = form.validateField(name);
-      form.setFieldError(name, fieldError);
+    if (formRef.current.validateOn === 'blur' || formRef.current.validateOn === 'change') {
+      const fieldError = formRef.current.validateField(name);
+      formRef.current.setFieldError(name, fieldError);
     }
-  }, [form, name]);
+  }, [name]);
 
   const inputProps = useMemo(() => {
     const isBoolean = typeof value === 'boolean';
