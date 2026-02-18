@@ -20,8 +20,8 @@ function generateKey(): string {
 export function useFieldArray<
   T extends Record<string, unknown>,
   K extends keyof T & string,
->(form: FormState<T>, name: K): FieldArrayState<T[K] extends Array<infer U> ? U : never> {
-  type ItemType = T[K] extends Array<infer U> ? U : never;
+>(form: FormState<T>, name: K): FieldArrayState<T[K] extends (infer U)[] ? U : never> {
+  type ItemType = T[K] extends (infer U)[] ? U : never;
 
   const values = form.values[name] as ItemType[];
   const keysRef = useRef<string[]>([]);

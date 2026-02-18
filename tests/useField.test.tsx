@@ -3,7 +3,6 @@ import { renderHook, act } from '@testing-library/react';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { useForm } from '../src/useForm';
 import { useField } from '../src/useField';
-import type { FormState } from '../src/types';
 
 interface TestValues {
   name: string;

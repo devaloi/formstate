@@ -223,7 +223,7 @@ describe('useForm', () => {
         ),
       );
 
-      let submitDone: Promise<void>;
+      let submitDone: Promise<void> | undefined;
       act(() => {
         submitDone = result.current.handleSubmit();
       });
@@ -232,8 +232,8 @@ describe('useForm', () => {
       expect(result.current.isSubmitting).toBe(true);
 
       await act(async () => {
-        resolveSubmit!();
-        await submitDone!;
+        resolveSubmit();
+        if (submitDone) await submitDone;
       });
 
       expect(result.current.isSubmitting).toBe(false);
