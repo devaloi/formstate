@@ -1,13 +1,6 @@
 import { useMemo, useCallback, useRef } from 'react';
 import type { FormState, FieldArrayState, FieldArrayEntry } from './types';
 
-let globalKeyCounter = 0;
-
-function generateKey(): string {
-  globalKeyCounter += 1;
-  return `field_${globalKeyCounter}`;
-}
-
 /**
  * Manages a dynamic array of fields within a form. Provides operations
  * to append, remove, swap, and move entries, each with a stable key
@@ -23,6 +16,15 @@ export function useFieldArray<
 >(form: FormState<T>, name: K): FieldArrayState<T[K] extends (infer U)[] ? U : never> {
   type ItemType = T[K] extends (infer U)[] ? U : never;
 
+  const formRef = useRef(form);
+  formRef.current = form;
+
+  const counterRef = useRef(0);
+  function generateKey(): string {
+    counterRef.current += 1;
+    return `field_${counterRef.current}`;
+  }
+
   const values = form.values[name] as ItemType[];
   const keysRef = useRef<string[]>([]);
 
@@ -37,27 +39,27 @@ export function useFieldArray<
 
   const append = useCallback(
     (value: ItemType): void => {
-      const currentValues = form.values[name] as ItemType[];
+      const currentValues = formRef.current.values[name] as ItemType[];
       const newValues = [...currentValues, value];
       keysRef.current = [...keysRef.current, generateKey()];
-      form.setFieldValue(name, newValues as T[K]);
+      formRef.current.setFieldValue(name, newValues as T[K]);
     },
-    [form, name],
+    [name],
   );
 
   const remove = useCallback(
     (index: number): void => {
-      const currentValues = form.values[name] as ItemType[];
+      const currentValues = formRef.current.values[name] as ItemType[];
       const newValues = currentValues.filter((_, i) => i !== index);
       keysRef.current = keysRef.current.filter((_, i) => i !== index);
-      form.setFieldValue(name, newValues as T[K]);
+      formRef.current.setFieldValue(name, newValues as T[K]);
     },
-    [form, name],
+    [name],
   );
 
   const swap = useCallback(
     (indexA: number, indexB: number): void => {
-      const currentValues = form.values[name] as ItemType[];
+      const currentValues = formRef.current.values[name] as ItemType[];
       const newValues = [...currentValues];
       const newKeys = [...keysRef.current];
 
@@ -65,14 +67,14 @@ export function useFieldArray<
       [newKeys[indexA], newKeys[indexB]] = [newKeys[indexB], newKeys[indexA]];
 
       keysRef.current = newKeys;
-      form.setFieldValue(name, newValues as T[K]);
+      formRef.current.setFieldValue(name, newValues as T[K]);
     },
-    [form, name],
+    [name],
   );
 
   const move = useCallback(
     (from: number, to: number): void => {
-      const currentValues = form.values[name] as ItemType[];
+      const currentValues = formRef.current.values[name] as ItemType[];
       const newValues = [...currentValues];
       const newKeys = [...keysRef.current];
 
@@ -83,9 +85,9 @@ export function useFieldArray<
       newKeys.splice(to, 0, movedKey);
 
       keysRef.current = newKeys;
-      form.setFieldValue(name, newValues as T[K]);
+      formRef.current.setFieldValue(name, newValues as T[K]);
     },
-    [form, name],
+    [name],
   );
 
   const fields: FieldArrayEntry<ItemType>[] = useMemo(
@@ -97,17 +99,17 @@ export function useFieldArray<
           name: `${name}[${index}]`,
           value: String(value ?? ''),
           onChange: (e: React.ChangeEvent<HTMLInputElement>) => {
-            const currentValues = form.values[name] as ItemType[];
+            const currentValues = formRef.current.values[name] as ItemType[];
             const newValues = [...currentValues];
             newValues[index] = e.target.value as ItemType;
-            form.setFieldValue(name, newValues as T[K]);
+            formRef.current.setFieldValue(name, newValues as T[K]);
           },
           onBlur: () => {
-            form.setFieldTouched(name, true);
+            formRef.current.setFieldTouched(name, true);
           },
         },
       })),
-    [values, name, form],
+    [values, name],
   );
 
   return { fields, append, remove, swap, move };
